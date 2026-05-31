@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                    String              @id @default(cuid())
+  username              String              @unique
+  email                 String              @unique
+  password              String
+  role                  String              @default("viewer")
+  emailVerified         Boolean             @default(false)
+  emailVerificationToken String?
+  emailVerificationExpiresAt DateTime?
+  passwordResetToken     String?
+  passwordResetExpiresAt DateTime?
+  lastPasswordChange    DateTime?
+  failedLoginAttempts   Int                 @default(0)
+  lockoutUntil          DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  refreshTokens         RefreshToken[]
+  auditLogs             AuditLog[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revoked   Boolean  @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BlacklistedToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String
+  action      String
+  details     String?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
